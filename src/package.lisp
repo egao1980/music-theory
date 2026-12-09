@@ -33,6 +33,9 @@ symbols (0.5.1); key fit with a tuning offset for pitch centres in cents (MT5)."
    #:pitch-class-name= #:pitch-class-name-hash #:pitch-class-name-with
    #:pitch-class-name-vector #:make-pitch-class-name-vector
    #:pitch-class-name-vref #:pitch-class-name-vset
+   #:interval-size
+   #:interval= #:interval-hash #:interval-with
+   #:interval-vector #:make-interval-vector #:interval-vref #:interval-vset
    #:parse-pitch #:pitch-name #:parse-pitch-class #:pitch-class-string
    #:pitch-midi #:pitch-class #:pitch-diatonic-index #:pitch-spelling
    #:pitch-enharmonic-p

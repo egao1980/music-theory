@@ -4,6 +4,14 @@
 ;;;; 7 octave, 11 twelfth; compound intervals are kept, so P12 ≠ P5) plus
 ;;;; SEMITONES (signed). The quality is derived, never stored.
 ;;;;
+;;;; Both fields are bounded (0.7.0): -32767..32767, the type INTERVAL-SIZE.
+;;;; The widest interval between two SPELLED-PITCHes is 1791 steps and 3075
+;;;; semitones, so every interval between pitches fits, with room for a finer
+;;;; unit later. An INTERVAL is a value-protocol record: compared with VALUE=
+;;;; or EQUALP, printed as #S(...), storable flat in an INTERVAL-VECTOR (four
+;;;; bytes). Outside the bound MAKE-INTERVAL signals TYPE-ERROR and
+;;;; PARSE-INTERVAL signals INVALID-INTERVAL ("interval out of range").
+;;;;
 ;;;; Direction is the sign of STEPS. A unison (STEPS 0) is non-directional and
 ;;;; read as ascending, so C4→Cb4 (0 steps, -1 semitone) is a diminished unison
 ;;;; "d1" and C4→C#4 is "A1" (this matches music21).
@@ -36,9 +44,14 @@
 
 (in-package #:music-theory)
 
-(defstruct (interval (:constructor make-interval))
-  (steps 0 :type integer :read-only t)
-  (semitones 0 :type integer :read-only t))
+(deftype interval-size ()
+  "A STEPS or SEMITONES count an INTERVAL can hold. Symmetric, so an interval
+can always be reversed."
+  '(integer -32767 32767))
+
+(value-protocol:define-value-record interval
+  (steps 0 :type (integer -32767 32767))
+  (semitones 0 :type (integer -32767 32767)))
 
 (defparameter +simple-intervals+
   #((0 :perfect) (2 :major) (4 :major) (5 :perfect) (7 :perfect) (9 :major) (11 :major))
@@ -148,6 +161,8 @@ direction: M3 → m6, A4 → d5, P1 → P8, P8 → P1, M10 → m6, -M3 → -m6, 
           (let ((deviation (car (rassoc quality (cdr (assoc type +quality-deviations+))))))
             (unless deviation (fail "quality does not fit the interval number"))
             (let ((semitones (+ base deviation)))
+              (unless (and (typep steps 'interval-size) (typep semitones 'interval-size))
+                (fail "interval out of range"))
               (if descending
                   (make-interval :steps (- steps) :semitones (- semitones))
                   (make-interval :steps steps :semitones semitones)))))))))

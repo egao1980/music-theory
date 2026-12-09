@@ -4,12 +4,12 @@ Spelled pitches, intervals, keys and scales, meter and rational time, transposit
 
 **Status:** MT0–MT5 and the 0.5.1 and 0.5.2 amendments are implemented. MT5 (0.6.0): key fit with a tuning offset ([#22](https://github.com/egao1980/music-theory/issues/22)), team-solve: 1449 tests, 3149 assertions. The rules are in the file headers, and the Rove suite (MT5: `tests/mt5-test.lisp`) is the specification. The design and its locked decisions are in the capability brief [cl-stack/docs/capabilities/music-theory.md](https://github.com/egao1980/cl-stack/blob/main/docs/capabilities/music-theory.md).
 
-**0.7.0:** `spelled-pitch` and `pitch-class-name` are value-protocol records.
+**0.7.0:** `spelled-pitch`, `pitch-class-name` and `interval` are value-protocol records, and their numbers are bounded.
 
-- Everything that worked before still does: `make-spelled-pitch`, the readers, `equalp`, `#S(…)`.
-- New: `spelled-pitch=`, `spelled-pitch-hash`, `spelled-pitch-with`, and flat vectors (`make-spelled-pitch-vector`, `spelled-pitch-vref`, `spelled-pitch-vset`), three bytes a pitch. The same for `pitch-class-name`.
+- Everything that worked before still does: `make-spelled-pitch`, `make-interval`, the readers, `equalp`, `#S(…)`.
+- New: `spelled-pitch=`, `spelled-pitch-hash`, `spelled-pitch-with`, and flat vectors (`make-spelled-pitch-vector`, `spelled-pitch-vref`, `spelled-pitch-vset`), three bytes a pitch. The same for `pitch-class-name` and `interval` (four bytes an interval).
 - Changed: an octave is one byte, -128..127 (type `octave`). It was any integer in 0.5.1 to 0.6.0. Hearing spans about octaves 0 to 10, and the byte leaves room for values the library builds at the edges (`B#-2`, `G10`). Outside the range the constructor signals `type-error`, and `parse-pitch`, `transpose-pitch` and `pitch-of-degree` signal `invalid-pitch`.
-- `interval` is unchanged.
+- Changed: an interval's steps and semitones are -32767..32767 (type `interval-size`). They were any integer. The widest interval between two pitches is 1791 steps and 3075 semitones, so there is room for a finer unit later. Outside the range `make-interval` signals `type-error` and `parse-interval` signals `invalid-interval`.
 
 ```sh
 cl-repo test --system music-theory

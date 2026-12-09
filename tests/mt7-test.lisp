@@ -1,5 +1,6 @@
-;;;; 0.7.0: SPELLED-PITCH and PITCH-CLASS-NAME are value-protocol records, and
-;;;; the octave is one byte, -128..127.
+;;;; 0.7.0: SPELLED-PITCH, PITCH-CLASS-NAME and INTERVAL are value-protocol
+;;;; records. The octave is one byte, -128..127; interval steps and semitones
+;;;; are -32767..32767.
 
 (in-package #:music-theory/tests)
 
@@ -80,3 +81,43 @@
     (ok (string= "C4" (pitch-name (spelled-pitch-vref v 2)))))
   (let ((v (make-pitch-class-name-vector 2 :initial-element (pc "Eb"))))
     (ok (equalp (pc "Eb") (pitch-class-name-vref v 1)))))
+
+;;; Intervals ----------------------------------------------------------------------
+
+(deftest interval-range
+  (ok (typep 32767 'interval-size))
+  (ng (typep 32768 'interval-size))
+  (ng (typep -32768 'interval-size) "symmetric, so REVERSE-INTERVAL always fits")
+  (dolist (arguments '((:steps 32768) (:steps -32768) (:semitones 32768) (:semitones 100000)))
+    (ok (signals-type (lambda () (apply 'make-interval arguments)) 'type-error)
+        (format nil "~S" arguments)))
+  (testing "text"
+    (ok (equalp (make-interval :steps 19110 :semitones 32760) (i "P19111"))
+        "the widest perfect interval that fits")
+    (dolist (text '("P19118" "M100000" "-P123456789012345678901234567890"))
+      (ok (signals-with-text (lambda () (parse-interval text)) 'invalid-interval text) text))
+    (ok (string= "P19111" (interval-name (i "P19111"))) "and it prints back"))
+  (testing "every interval between pitches fits"
+    (let ((widest (interval-between (p "Cbb-128") (p "B##127"))))
+      (ok (= 1791 (interval-steps widest)))
+      (ok (= 3075 (interval-semitones widest)))
+      (ok (equalp (p "B##127") (transpose-pitch (p "Cbb-128") widest)))
+      (ok (equalp (p "Cbb-128") (transpose-pitch (p "B##127") (reverse-interval widest)))))))
+
+(deftest intervals-are-values
+  (let ((a (i "M3")) (b (make-interval :steps 2 :semitones 4)))
+    (ok (value-protocol:value= a b))
+    (ok (interval= a b))
+    (ok (equalp a b))
+    (ok (= (interval-hash a) (value-protocol:value-hash b)))
+    (ng (interval= a (i "d4")) "same semitones, different steps")
+    (ok (equalp (i "m3") (interval-with a :semitones 3)))
+    (ok (equalp a (read-from-string (prin1-to-string a)))))
+  (ok (value-protocol:flat-p 'interval))
+  (let ((v (make-interval-vector 3)))
+    (ok (equalp (i "P1") (interval-vref v 0)) "the default element is a unison")
+    (interval-vset v 1 -4 -7)
+    (ok (string= "-P5" (interval-name (interval-vref v 1))))
+    (setf (interval-vref v 2) (i "P12"))
+    (ok (equalp (i "P12") (interval-vref v 2)))
+    (ok (equalp (p "G4") (transpose-pitch (p "C3") (interval-vref v 2))))))
