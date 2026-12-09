@@ -1,13 +1,20 @@
 ;;;; MT0 spelled pitches.
 ;;;;
-;;;; Values are immutable structs (read-only slots, no SETF accessors), compared
-;;;; with EQUALP and printed readably (#S(...)).
+;;;; Values are value-protocol records (0.7.0): immutable, compared with VALUE=
+;;;; or EQUALP, printed readably (#S(...)), and storable flat in a
+;;;; SPELLED-PITCH-VECTOR (three bytes a pitch). (SETF (SPELLED-PITCH-OCTAVE
+;;;; place) n) stores an updated copy in PLACE.
 ;;;;
 ;;;; LETTER is 0..6 for C D E F G A B. ALTER is -2..2 (bb b natural # ##).
 ;;;; OCTAVE is scientific: C4 = MIDI 60, and the octave belongs to the letter,
-;;;; so B#3 is MIDI 60 and Cb4 is MIDI 59. OCTAVE is any integer, in values
-;;;; and in text alike (0.5.1, music-theory#15): PARSE-PITCH reads every octave
-;;;; PITCH-NAME prints ("C10", "B#-2", "G-12"). The MIDI numbers 0..127 are
+;;;; so B#3 is MIDI 60 and Cb4 is MIDI 59. OCTAVE is -128..127 (one byte),
+;;;; in values and in text alike (0.7.0; any integer in 0.5.1..0.6.0,
+;;;; music-theory#15): PARSE-PITCH reads every octave PITCH-NAME prints
+;;;; ("C10", "B#-2", "G-12"), so the round trip of #15 still holds. Hearing
+;;;; spans about octaves 0..10; the byte leaves room for the values the
+;;;; library builds at the edges. Outside it the constructors signal
+;;;; TYPE-ERROR, and PARSE-PITCH, TRANSPOSE-PITCH and PITCH-OF-DEGREE signal
+;;;; INVALID-PITCH ("octave out of range"). The MIDI numbers 0..127 are
 ;;;; the octaves -1..9 (C-1 to G9); a function that needs a MIDI number checks
 ;;;; that range itself (SPELL-MIDI's argument is an (INTEGER 0 127)), while
 ;;;; PITCH-MIDI and TRANSPOSE-PITCH work beyond it. SPELL-MIDI and
@@ -38,14 +45,24 @@
 
 (in-package #:music-theory)
 
-(defstruct (spelled-pitch (:constructor make-spelled-pitch))
-  (letter 0 :type (integer 0 6) :read-only t)
-  (alter 0 :type (integer -2 2) :read-only t)
-  (octave 4 :type integer :read-only t))
+(deftype octave ()
+  "An octave number a SPELLED-PITCH can hold."
+  '(signed-byte 8))
 
-(defstruct (pitch-class-name (:constructor make-pitch-class-name))
-  (letter 0 :type (integer 0 6) :read-only t)
-  (alter 0 :type (integer -2 2) :read-only t))
+(value-protocol:define-value-record spelled-pitch
+  (letter 0 :type (integer 0 6))
+  (alter 0 :type (integer -2 2))
+  (octave 4 :type (signed-byte 8)))
+
+(value-protocol:define-value-record pitch-class-name
+  (letter 0 :type (integer 0 6))
+  (alter 0 :type (integer -2 2)))
+
+(defun %checked-pitch (letter alter octave)
+  "A SPELLED-PITCH from computed parts. INVALID-PITCH when OCTAVE does not fit."
+  (unless (typep octave 'octave)
+    (error 'invalid-pitch :reason "octave out of range"))
+  (make-spelled-pitch :letter letter :alter alter :octave octave))
 
 (defparameter +letter-names+ "CDEFGAB"
   "Letter index → name. Data, not a rule.")
@@ -164,7 +181,7 @@ Returns LETTER, ALTER and the index after the accidental. FAIL never returns."
         (values letter alter next)))))
 
 (defun %scan-octave (text start fail)
-  "Read [\"-\"] ASCII-digit+ from START to the end of TEXT: any integer (0.5.1).
+  "Read [\"-\"] ASCII-digit+ from START to the end of TEXT: an OCTAVE, -128..127.
 FAIL never returns."
   (let* ((end (length text))
          (negative (and (< start end) (char= #\- (char text start))))
@@ -175,6 +192,7 @@ FAIL never returns."
     ;; Only validated ASCII digits reach PARSE-INTEGER.
     (let ((octave (parse-integer text :start digits :end stop)))
       (when negative (setf octave (- octave)))
+      (unless (typep octave 'octave) (funcall fail "octave out of range"))
       octave)))
 
 (defun parse-pitch (string)

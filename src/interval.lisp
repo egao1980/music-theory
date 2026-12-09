@@ -168,4 +168,4 @@ direction: M3 → m6, A4 → d5, P1 → P8, P8 → P1, M10 → m6, -M3 → -m6, 
         ;; Checked before the constructor, whose slot type would signal TYPE-ERROR.
         (unless (<= -2 alter 2)
           (error 'invalid-pitch :reason "needs more than two accidentals"))
-        (make-spelled-pitch :letter letter :alter alter :octave octave)))))
+        (%checked-pitch letter alter octave)))))
