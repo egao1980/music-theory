@@ -1,8 +1,9 @@
 (defsystem "music-theory"
-  :version "0.6.0"
+  :version "0.7.0"
   :description "Music theory for cl-stack: spelled pitch, intervals, keys, meter, chord symbols, Roman numerals, spelling, key detection and key fit with a tuning offset"
   :author "Nikolai Matiushev"
   :license "MIT"
+  :depends-on ((:version "value-protocol" "0.2.3"))
   :pathname "src"
   :serial t
   :components ((:file "package")
@@ -36,7 +37,8 @@
                (:file "mt4-test")
                (:file "mt51-test")
                (:file "mt52-test")
-               (:file "mt5-test"))
+               (:file "mt5-test")
+               (:file "mt7-test"))
   :perform (test-op (o c)
              (unless (symbol-call :rove :run c)
                (error "tests failed for ~A" (component-name c)))))

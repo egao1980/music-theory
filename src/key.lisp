@@ -221,9 +221,9 @@ SPELLED-PITCH in the scale starting on the tonic in OCTAVE."
   (let ((class (fifths-pitch-class (+ (%degree-fifths key degree variant) (* 7 alteration)))))
     (if (null octave)
         class
-        (make-spelled-pitch
-         :letter (pitch-class-name-letter class)
-         :alter (pitch-class-name-alter class)
+        (%checked-pitch
+         (pitch-class-name-letter class)
+         (pitch-class-name-alter class)
          ;; Diatonic index = tonic letter + 7 * OCTAVE + DEGREE - 1.
-         :octave (floor (+ (pitch-class-name-letter (key-tonic key)) (* 7 octave) (1- degree))
-                        7)))))
+         (floor (+ (pitch-class-name-letter (key-tonic key)) (* 7 octave) (1- degree))
+                7)))))

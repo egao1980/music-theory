@@ -149,10 +149,10 @@
 
 (deftest pitch-name-parse-round-trip
   ;; Every SPELLED-PITCH, in both accidental styles, beyond the MIDI range too.
+  ;; 0.7.0: octaves are -128..127, so those are the edges.
   (let ((bad (loop for letter below 7
                    nconc (loop for alter from -2 to 2
-                               nconc (loop for octave in '(-100000000000000000000 -1000 -12 -3 -2 -1 0 4 9 10 11
-                                                           99 123456789012345678901234567890)
+                               nconc (loop for octave in '(-128 -127 -100 -12 -3 -2 -1 0 4 9 10 11 99 126 127)
                                            nconc (loop for style in '(:ascii :unicode)
                                                        for pitch = (make-spelled-pitch :letter letter :alter alter
                                                                                        :octave octave)
@@ -164,7 +164,7 @@
 (deftest-parametrize parse-pitch-any-octave
     ((text letter alter octave)
      ("C10" 0 0 10) ("C-2" 0 0 -2) ("B#-2" 6 1 -2) ("G10" 4 0 10) ("F##12" 3 2 12)
-     ("A♭-7" 5 -1 -7) ("c999" 0 0 999) (" Ebb-40 " 2 -2 -40))
+     ("A♭-7" 5 -1 -7) ("c127" 0 0 127) (" Ebb-40 " 2 -2 -40) ("B##-128" 6 2 -128))
   (ok (equalp (make-spelled-pitch :letter letter :alter alter :octave octave)
               (ignore-errors (parse-pitch text)))
       text))
