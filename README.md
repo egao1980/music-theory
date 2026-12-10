@@ -4,6 +4,8 @@ Spelled pitches, intervals, keys and scales, meter and rational time, transposit
 
 **Status:** MT0–MT5 and the 0.5.1 and 0.5.2 amendments are implemented. MT5 (0.6.0): key fit with a tuning offset ([#22](https://github.com/egao1980/music-theory/issues/22)), team-solve: 1449 tests, 3149 assertions. The rules are in the file headers, and the Rove suite (MT5: `tests/mt5-test.lisp`) is the specification. The design and its locked decisions are in the capability brief [cl-stack/docs/capabilities/music-theory.md](https://github.com/egao1980/cl-stack/blob/main/docs/capabilities/music-theory.md).
 
+**0.7.1:** value-protocol 0.2.5: faster reads from pitch and interval vectors (`bench/RESULTS.md`).
+
 **0.7.0:** `spelled-pitch`, `pitch-class-name` and `interval` are value-protocol records, and their numbers are bounded.
 
 - Everything that worked before still does: `make-spelled-pitch`, `make-interval`, the readers, `equalp`, `#S(…)`.

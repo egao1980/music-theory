@@ -1,9 +1,9 @@
 (defsystem "music-theory"
-  :version "0.7.0"
+  :version "0.7.1"
   :description "Music theory for cl-stack: spelled pitch, intervals, keys, meter, chord symbols, Roman numerals, spelling, key detection and key fit with a tuning offset"
   :author "Nikolai Matiushev"
   :license "MIT"
-  :depends-on ((:version "value-protocol" "0.2.3"))
+  :depends-on ((:version "value-protocol" "0.2.5"))
   :pathname "src"
   :serial t
   :components ((:file "package")
