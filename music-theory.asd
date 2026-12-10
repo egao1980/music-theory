@@ -42,3 +42,8 @@
   :perform (test-op (o c)
              (unless (symbol-call :rove :run c)
                (error "tests failed for ~A" (component-name c)))))
+
+(defsystem "music-theory/bench"
+  :depends-on ("music-theory" "trivial-garbage")
+  :pathname "bench"
+  :components ((:file "bench")))
