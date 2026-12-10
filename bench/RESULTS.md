@@ -6,7 +6,21 @@
 cl-repo sbcl --non-interactive --eval '(require :asdf)' \
   --eval '(asdf:load-system "music-theory/bench")' --eval '(music-theory/bench:run)'
 ```
+music-theory 0.7.0, value-protocol 0.2.3
+SBCL 2.6.11, Darwin ARM64
+1,000,000 pitches, flat: T
 
+                                            records       flat
+fill                                           11.0        2.1 ms
+fill, allocated                                45.8        0.0 MB
+sum of MIDI numbers, fields, 10 passes          9.2       14.4 ms
+the same through pitch-midi, 10 passes         63.2       85.6 ms
+through pitch-midi, allocated, 1 pass           0.0       45.8 MB
+octave up, then down                           17.7        1.1 ms
+octave up, then down, allocated                91.6        0.0 MB
+transpose-pitch M2 up, then down               82.1       69.7 ms
+transpose-pitch, allocated                     91.5      183.1 MB
+full GC with the data live                     22.9        7.5 ms
 ```
 
 ```
