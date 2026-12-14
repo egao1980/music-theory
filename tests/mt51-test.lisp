@@ -142,18 +142,23 @@
 
 (deftest spell-sequence-minor-forms-property
   ;; With a minor KEY, every note of the natural, harmonic or melodic scale is
-  ;; spelled from them (S1 over N), in every corpus.
+  ;; spelled from them (S1 over N), in every corpus. The one exception (0.7.2,
+  ;; music-theory#18) is the raised seventh that S4 lowers: Tristan's Ab4.
   (let ((bad (collect-mismatches (row (remove-if-not (lambda (row) (eq :minor (key-mode (k (first row)))))
                                                      (append (base-rows) (transposed-rows) (chromatic-rows))))
                (destructuring-bind (key-text names midis) row
                  (declare (ignore names))
                  (let* ((key (k key-text))
+                        (seventh (mod (+ (pitch-class (key-tonic key)) 11) 12))
                         (scale (loop for variant in '(:natural :harmonic :melodic)
                                      append (scale-degrees key :variant variant))))
-                   (every (lambda (pitch midi)
-                            (let ((member (find (mod midi 12) scale :key #'pitch-class)))
-                              (or (null member) (equalp member (pitch-spelling pitch)))))
-                          (spell-sequence midis :key key) midis))))))
+                   (multiple-value-bind (pitches ambiguities rules) (spell-sequence midis :key key)
+                     (declare (ignore ambiguities))
+                     (every (lambda (pitch midi rule)
+                              (let ((member (find (mod midi 12) scale :key #'pitch-class)))
+                                (or (null member) (equalp member (pitch-spelling pitch))
+                                    (and (eq rule :s4) (= (mod midi 12) seventh)))))
+                            pitches midis rules)))))))
     (ok (null bad) (report (mapcar #'caar bad)))))
 
 (deftest chromatic-lines-fixture
