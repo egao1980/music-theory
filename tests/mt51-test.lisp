@@ -101,22 +101,64 @@
         (format nil "~D in ~A after ~A: ~A" midi key previous (and (spelled-pitch-p pitch) (pitch-name pitch))))
     (ok (eql ambiguity amb) (format nil "ambiguity ~S" amb))))
 
+;;; music-theory#18: chromatic notes written as the leading tone of the note before
+
+(deftest-parametrize spell-sequence-leading-tone-rows
+    ((midis key expected rules)
+     ;; The rows of music-theory#18, as notated: in minor, a descending
+     ;; chromatic step down from the 4th or 5th degree is the leading tone of
+     ;; that degree (S4), and the raised seventh reached by an augmented or
+     ;; diminished interval and falling a semitone is the lowered tonic (S4).
+     ('(60 63 67 68 59 67 66 65 64 63 62) "C minor"
+      '("C4" "Eb4" "G4" "Ab4" "B3" "G4" "F#4" "F4" "E4" "Eb4" "D4")
+      '(:s1 :s1 :s1 :s1 :s1 :s1 :s4 :s1 :s4 :s1 :s1))
+     ('(63 66 70 71 62 70 69 68 67 66 65) "Eb minor"
+      '("Eb4" "Gb4" "Bb4" "Cb5" "D4" "Bb4" "A4" "Ab4" "G4" "Gb4" "F4")
+      '(:s1 :s1 :s1 :s1 :s1 :s1 :s4 :s1 :s4 :s1 :s1))
+     ('(40 52 45 57 56 55 54 52 54 47) "E minor"
+      '("E2" "E3" "A2" "A3" "G#3" "G3" "F#3" "E3" "F#3" "B2")
+      '(:s1 :s1 :s1 :s1 :s4 :s1 :s1 :s1 :s1 :s1))
+     ('(64 65 64 62 61 60 59 60 62 64) "A minor"
+      '("E4" "F4" "E4" "D4" "C#4" "C4" "B3" "C4" "D4" "E4")
+      '(:s1 :s1 :s1 :s1 :s4 :s1 :s1 :s1 :s1 :s1))
+     ('(60 68 67 66) "A minor" '("C4" "Ab4" "G4" "F#4") '(:s1 :s4 :s1 :s1))
+     ('(67 68 67) "A minor" '("G4" "Ab4" "G4") '(:s1 :s4 :s1))
+     ;; Unchanged: major keys, the 2nd degree, a line that turns back, the
+     ;; raised seventh reached by step.
+     ('(64 63 62) "C major" '("E4" "Eb4" "D4") '(:s1 :s4 :s1))
+     ('(64 63 62) "F major" '("E4" "Eb4" "D4") '(:s1 :s4 :s1))
+     ('(62 61 60) "C minor" '("D4" "Db4" "C4") '(:s1 :s4 :s1))
+     ('(62 64 63 62) "A minor" '("D4" "E4" "Eb4" "D4") '(:s1 :s1 :s4 :s1))
+     ('(69 68 67) "A minor" '("A4" "G#4" "G4") '(:s1 :s1 :s1))
+     ('(55 54 53 52 51 50) "G minor" '("G3" "F#3" "F3" "E3" "Eb3" "D3")
+      '(:s1 :s1 :s1 :s1 :s1 :s1)))
+  (multiple-value-bind (pitches amb got-rules) (ignore-errors (spell-sequence midis :key (k key)))
+    (declare (ignore amb))
+    (ok (equal expected (ignore-errors (spelled-names pitches)))
+        (format nil "~A ~S: ~S" key midis (ignore-errors (spelled-names pitches))))
+    (ok (equal rules got-rules) (format nil "~A ~S: ~S" key midis got-rules))))
+
 ;;; music-theory#14: properties and the corpus ----------------------------------
 
 (deftest spell-sequence-minor-forms-property
   ;; With a minor KEY, every note of the natural, harmonic or melodic scale is
-  ;; spelled from them (S1 over N), in every corpus.
+  ;; spelled from them (S1 over N), in every corpus. The one exception (0.7.2,
+  ;; music-theory#18) is the raised seventh that S4 lowers: Tristan's Ab4.
   (let ((bad (collect-mismatches (row (remove-if-not (lambda (row) (eq :minor (key-mode (k (first row)))))
                                                      (append (base-rows) (transposed-rows) (chromatic-rows))))
                (destructuring-bind (key-text names midis) row
                  (declare (ignore names))
                  (let* ((key (k key-text))
+                        (seventh (mod (+ (pitch-class (key-tonic key)) 11) 12))
                         (scale (loop for variant in '(:natural :harmonic :melodic)
                                      append (scale-degrees key :variant variant))))
-                   (every (lambda (pitch midi)
-                            (let ((member (find (mod midi 12) scale :key #'pitch-class)))
-                              (or (null member) (equalp member (pitch-spelling pitch)))))
-                          (spell-sequence midis :key key) midis))))))
+                   (multiple-value-bind (pitches ambiguities rules) (spell-sequence midis :key key)
+                     (declare (ignore ambiguities))
+                     (every (lambda (pitch midi rule)
+                              (let ((member (find (mod midi 12) scale :key #'pitch-class)))
+                                (or (null member) (equalp member (pitch-spelling pitch))
+                                    (and (eq rule :s4) (= (mod midi 12) seventh)))))
+                            pitches midis rules)))))))
     (ok (null bad) (report (mapcar #'caar bad)))))
 
 (deftest chromatic-lines-fixture
@@ -135,11 +177,11 @@
 
 (deftest-parametrize spell-sequence-chromatic-accuracy
     ((label use-key threshold)
-     ;; The amended rules' reference implementation scores 494/501 = 98.60% with
-     ;; the key and 468/501 = 93.41% without; 0.5.0 scores 95.21% and 91.22%,
-     ;; music21's speller 94.61% and 94.01% (PROVENANCE.md). Rounded down.
-     ("chromatic lines with the key" t 98/100)
-     ("chromatic lines without a key" nil 93/100))
+     ;; 0.7.2 (music-theory#18) spells all 501 notes with the key and 473/501 =
+     ;; 94.41% without; the 0.5.1 rules 494/501 and 468/501, 0.5.0 95.21% and
+     ;; 91.22%, music21's speller 94.61% and 94.01% (PROVENANCE.md). Rounded down.
+     ("chromatic lines with the key" t 1)
+     ("chromatic lines without a key" nil 94/100))
   (multiple-value-bind (right total) (spelling-accuracy (chromatic-rows) :use-key use-key)
     (ok (= 501 total))
     (ok (>= (/ right total) threshold)

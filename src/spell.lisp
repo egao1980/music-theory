@@ -74,7 +74,23 @@
 ;;;;   S4  Resolution (SPELL-SEQUENCE only): the note after the run is one
 ;;;;       semitone above m: HI; one below: LO. The step is then diatonic:
 ;;;;       C major D D# E, E Eb D, G Ab G, A G# A; C## resolving to D# in B
-;;;;       major, Ebb to Db in Ab major.
+;;;;       major, Ebb to Db in Ab major. Two cases come first, in minor keys
+;;;;       only, where the composer writes the other step as the diatonic one:
+;;;;       (a) Leading tone. The note before the run is one semitone above m
+;;;;       and on the 4th or 5th degree (T-1 or T+1,
+;;;;       +LEADING-TONE-DEGREE-POSITIONS+), the note after one below m, and
+;;;;       the line does not turn back (the latest note before the run before,
+;;;;       APPROACH, is not m-1): that degree's leading tone, its position + 5.
+;;;;       C minor G F# F and F E Eb (Bach's royal theme), A minor D C# C and
+;;;;       E minor A G# G. A minor D E Eb D turns back and keeps Eb; C minor
+;;;;       D Db C (the 2nd degree) and every major key keep LO.
+;;;;       (b) Lowered seventh, checked before S1. The candidate in N is the
+;;;;       raised seventh (T+5, +LOWERED-NOTE-POSITIONS+), more than 5
+;;;;       positions from the note before the run (an augmented or diminished
+;;;;       interval, the augmented unison too), and the note after is one
+;;;;       semitone below m: the candidate within 5 positions of the note
+;;;;       before. A minor 60 68 67 is C4 Ab4 G4 (the Tristan Prelude), 67 68
+;;;;       67 is G4 Ab4 G4; 69 68 67 keeps G#4.
 ;;;;   S5  Interval: when the note's ambiguity (below) is at least 3/4
 ;;;;       (+INTERVAL-RULE-AMBIGUITY+) and exactly one of LO and HI lies within
 ;;;;       5 positions of the note before the run (SPELL-MIDI: PREVIOUS), a
@@ -90,7 +106,9 @@
 ;;;; 0.5.1 (music-theory#14) amended S1 (N, not K) and S5 (the ambiguity
 ;;;; bound). Every 0.5.0 example above still holds; tests/mt51-test.lisp has
 ;;;; the regression rows and a corpus of chromatic lines from public-domain
-;;;; works (tests/fixtures/PROVENANCE.md).
+;;;; works (tests/fixtures/PROVENANCE.md). 0.7.2 (music-theory#18) added S4
+;;;; (a) and (b), minor keys only; every earlier example still holds, and the
+;;;; corpus is spelled as notated with the key.
 ;;;;
 ;;;; The deciding rule (0.5.2, music-theory#19). The third value names, for
 ;;;; each note, the rule above that decided it: the keyword :S0 .. :S7 of its
@@ -129,7 +147,8 @@
 ;;;;
 ;;;; Properties: transposing MIDIS by octaves moves every spelling by the same
 ;;;; octaves; with a KEY, every note of the key's notes N is spelled from them
-;;;; (in minor: from the natural, harmonic and melodic scales).
+;;;; (in minor: from the natural, harmonic and melodic scales), except the
+;;;; raised seventh that S4 (b) lowers.
 
 (in-package #:music-theory)
 
@@ -147,6 +166,18 @@ sets the center. Data.")
 keeps, the major scale; in minor the natural, harmonic and melodic scales
 together (+KEY-POSITIONS+ with the natural seventh -2 and the raised sixth 3).
 Data (0.5.1, music-theory#14).")
+
+(defparameter +leading-tone-degree-positions+
+  '((:major) (:minor -1 1))
+  "Per mode, the line-of-fifths positions relative to the tonic of the degrees whose
+leading tone S4 writes for a chromatic step down from them: none in major, the 4th
+and 5th degrees in minor. Data (0.7.2, music-theory#18).")
+
+(defparameter +lowered-note-positions+
+  '((:major) (:minor 5))
+  "Per mode, the positions relative to the tonic of the notes of N that S4 takes
+from S1 when reached by an augmented or diminished interval and left a semitone
+down: none in major, the raised seventh in minor. Data (0.7.2, music-theory#18).")
 
 (defparameter +interval-rule-ambiguity+ 3/4
   "The least ambiguity of a note at which rule S5 (interval) decides it. Below it
@@ -217,7 +248,7 @@ else is a TYPE-ERROR); MUFFLE-WARNING, or a handler that declines, keeps HI."
           hi))
       hi))
 
-(defun %spell-choice (midi center key-notes before recent next)
+(defun %spell-choice (midi center key-notes before recent next approach leading lowered)
   "Rules S0-S7 (file header) for the MIDI number MIDI, the first that applies:
 the line-of-fifths position chosen and the rule's keyword, :S0 .. :S7, as two values
 (the deciding rule, file header). CENTER is the note's center c(i) (the mean of K
@@ -225,7 +256,11 @@ and the window, from %SPELL-NOTES) and KEY-NOTES
 the key's notes N (S1). BEFORE is the note just before, (midi . position), or NIL:
 PREVIOUS for SPELL-MIDI, note i-1 in a sequence. RECENT is the position of the latest
 window note with MIDI's pitch class, or NIL. NEXT is the MIDI number of the first
-note past the run, or NIL (always NIL for SPELL-MIDI).
+note past the run, or NIL (always NIL for SPELL-MIDI). APPROACH is the MIDI number
+of the latest note before BEFORE's run, or NIL. LEADING lists the positions of the
+degrees whose leading tone S4 writes on a step down from them, LOWERED the positions
+of N that S4 takes from S1 (+LEADING-TONE-DEGREE-POSITIONS+,
++LOWERED-NOTE-POSITIONS+, for the key).
 S0 is also the run rule: a note with the MIDI number of the note just before it
 belongs to that note's run and takes its spelling, so a run is decided once, at its
 first note. S5 decides only from +INTERVAL-RULE-AMBIGUITY+ up. This is the one place
@@ -234,16 +269,29 @@ that holds the rules."
          (in-key (find-if (lambda (f) (member f key-notes)) candidates))
          (lo (find-if (lambda (f) (<= f center)) candidates :from-end t))
          (hi (find-if (lambda (f) (> f center)) candidates))
+         (falls-p (eql next (1- midi)))
          (interval-p (and before (>= (%ambiguity midi center) +interval-rule-ambiguity+))))
     (flet ((near-before-p (f)
              (<= (abs (- f (cdr before))) 5)))
       (cond ((and before (= midi (car before))) (values (cdr before) :s0))
+            ;; S4 before S1: a lowered note of N reached by an augmented or
+            ;; diminished interval and falling a semitone takes the other
+            ;; candidate, the one within 5 of the note before.
+            ((and before falls-p (member in-key lowered) (not (near-before-p in-key))
+                  (find-if #'near-before-p candidates))
+             (values (find-if #'near-before-p candidates) :s4))
             (in-key (values in-key :s1))
             ((null hi) (values lo :s2))
             ((null lo) (values hi :s2))
             ((and recent (or (= recent lo) (= recent hi))) (values recent :s3))
+            ;; S4, leading tone: a step down from a LEADING degree that does not
+            ;; turn back is that degree's leading tone, 5 positions above it.
+            ((and before falls-p (= (car before) (1+ midi)) (member (cdr before) leading)
+                  (not (eql approach (1- midi)))
+                  (member (+ (cdr before) 5) candidates))
+             (values (+ (cdr before) 5) :s4))
             ((eql next (1+ midi)) (values hi :s4))
-            ((eql next (1- midi)) (values lo :s4))
+            (falls-p (values lo :s4))
             ;; HI - LO = 12, so at most one of them lies within 5: "exactly one".
             ((and interval-p (near-before-p lo)) (values lo :s5))
             ((and interval-p (near-before-p hi)) (values hi :s5))
@@ -264,6 +312,8 @@ and so the center and rule S3, and it is the note before the first (S0, S5)."
          (sums (make-array (1+ n) :initial-element 0)) ; (svref sums j) = Σ spelled[0..j-1]
          (positions (%key-positions key))
          (key-notes (%key-positions key +key-note-positions+)) ; N, for S1
+         (leading (%key-positions key +leading-tone-degree-positions+))
+         (lowered (%key-positions key +lowered-note-positions+))
          (key-sum (reduce #'+ positions))
          (key-count (length positions))
          (chosen '())
@@ -288,7 +338,13 @@ and so the center and rule S3, and it is the note before the first (S0, S5)."
                                           return (svref spelled j))
                                   (loop for j from (1+ i) below n
                                         unless (= midi (svref notes j))
-                                          return (svref notes j))))
+                                          return (svref notes j))
+                                  (and (> i 1)
+                                       (loop for j from (- i 2) downto 0
+                                             unless (= (svref notes j) (svref notes (1- i)))
+                                               return (svref notes j)))
+                                  leading
+                                  lowered))
           do (setf (svref spelled i) position
                    (svref sums (1+ i)) (+ (svref sums i) position))
              (push position chosen)

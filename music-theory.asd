@@ -1,5 +1,5 @@
 (defsystem "music-theory"
-  :version "0.7.1"
+  :version "0.7.2"
   :description "Music theory for cl-stack: spelled pitch, intervals, keys, meter, chord symbols, Roman numerals, spelling, key detection and key fit with a tuning offset"
   :author "Nikolai Matiushev"
   :license "MIT"

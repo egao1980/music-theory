@@ -123,17 +123,17 @@ In 0.5.0 a chromatic semitone step was spelled as a diatonic semitone even when 
 
 Each line, its source and its notated spelling (the last column lists the notes the amended rules spell otherwise, notated → spelled):
 
-| id | key | source | notated spelling | misses (0.5.1 rules) |
+| id | key | source | notated spelling | misses (0.7.2 rules) |
 |----|-----|--------|------------------|------------------|
 | `purcell-laid-in-earth` | G minor | Purcell, Dido and Aeneas (1689), 'When I am laid in earth', ground bass | G3 F#3 F3 E3 Eb3 D3 Bb2 C3 D3 G2 |  |
 | `bach-crucifixus` | E minor | Bach, Mass in B minor BWV 232, Crucifixus, ground bass (chromatic fourth) | E3 D#3 D3 C#3 C3 B2 |  |
 | `bach-weinen-klagen` | F minor | Bach, Cantata BWV 12 (1714), 'Weinen, Klagen, Sorgen, Zagen', ground bass (chromatic fourth) | F3 E3 Eb3 D3 Db3 C3 |  |
 | `beethoven-woo80` | C minor | Beethoven, 32 Variations in C minor WoO 80 (1806), theme, bass | C3 B2 Bb2 A2 Ab2 G2 |  |
-| `bach-royal-theme` | C minor | Bach, Musical Offering BWV 1079 (1747), the royal theme, opening | C4 Eb4 G4 Ab4 B3 G4 F#4 F4 E4 Eb4 D4 | F#4 → Gb4, E4 → Fb4 |
+| `bach-royal-theme` | C minor | Bach, Musical Offering BWV 1079 (1747), the royal theme, opening | C4 Eb4 G4 Ab4 B3 G4 F#4 F4 E4 Eb4 D4 |  |
 | `bizet-habanera` | D minor | Bizet, Carmen (1875), Habanera, 'L'amour est un oiseau rebelle', opening | D5 C#5 C5 B4 Bb4 A4 |  |
 | `wagner-tristan-cello-1` | A minor | Wagner, Tristan und Isolde (1865), Prelude, bars 1-2, cellos | A3 F4 E4 D#4 |  |
 | `wagner-tristan-oboe-1` | A minor | Wagner, Tristan und Isolde, Prelude, bars 2-3, oboe | G#4 A4 A#4 B4 |  |
-| `wagner-tristan-cello-2` | A minor | Wagner, Tristan und Isolde, Prelude, bars 5-6, cellos | C4 Ab4 G4 F#4 | Ab4 → G#4 |
+| `wagner-tristan-cello-2` | A minor | Wagner, Tristan und Isolde, Prelude, bars 5-6, cellos | C4 Ab4 G4 F#4 |  |
 | `wagner-tristan-oboe-2` | A minor | Wagner, Tristan und Isolde, Prelude, bars 6-7, oboe | B4 C5 C#5 D5 |  |
 | `bwv8.6-bass-m15` | E major | Bach, chorale BWV 8.6, bass, m. 15 | G#3 D#3 E3 A2 A#2 B2 E3 |  |
 | `bwv12.7-bass-m9` | Bb major | Bach, chorale BWV 12.7, bass, m. 9 | F3 Bb2 Bb3 Eb3 E3 F3 Eb3 D3 Eb3 |  |
@@ -155,10 +155,10 @@ Each line, its source and its notated spelling (the last column lists the notes 
 | `bwv245.15-alto-m7` | A minor | Bach, chorale BWV 245.15, alto, m. 7 | D4 C#4 D4 E4 Eb4 D4 C#4 D4 E4 F#4 |  |
 | `bwv245.17-tenor-m7` | A minor | Bach, chorale BWV 245.17, tenor, m. 7 | E4 F#4 E4 C4 B3 Bb3 A3 C4 B3 A3 |  |
 | `bwv278-alto-m7` | E minor | Bach, chorale BWV 278, alto, m. 7 | A4 B4 G#4 C#5 C5 B4 A#4 F#4 G4 F#4 |  |
-| `bwv289-bass-m5` | E minor | Bach, chorale BWV 289, bass, m. 5 | E2 E3 A2 A3 G#3 G3 F#3 E3 F#3 B2 | G#3 → Ab3 |
+| `bwv289-bass-m5` | E minor | Bach, chorale BWV 289, bass, m. 5 | E2 E3 A2 A3 G#3 G3 F#3 E3 F#3 B2 |  |
 | `bwv295-alto-m4` | D minor | Bach, chorale BWV 295, alto, m. 4 | G4 F#4 G4 F4 E4 Eb4 D4 E4 F4 G4 |  |
 | `bwv311-tenor-m5` | B minor | Bach, chorale BWV 311, tenor, m. 5 | E4 A3 B3 C4 B3 A#3 A3 B3 A3 G3 |  |
-| `bwv328-alto-m33` | A minor | Bach, chorale BWV 328, alto, m. 33 | E4 F4 E4 D4 C#4 C4 B3 C4 D4 E4 | C#4 → Db4 |
+| `bwv328-alto-m33` | A minor | Bach, chorale BWV 328, alto, m. 33 | E4 F4 E4 D4 C#4 C4 B3 C4 D4 E4 |  |
 | `bwv421-tenor-m1` | A minor | Bach, chorale BWV 421, tenor, m. 1 | D4 E4 A3 B3 Bb3 A3 G#3 A3 C4 B3 |  |
 | `bwv144.6-bass-m8` | B minor | Bach, chorale BWV 144.6, bass, m. 8 | B2 E3 A2 A3 G#3 G3 F#3 E3 D3 C#3 |  |
 | `bwv168.6-alto-m4` | B minor | Bach, chorale BWV 168.6, alto, m. 4 | F#4 C#5 A#4 B4 A#4 A4 G#4 A4 B4 A4 |  |
@@ -176,7 +176,7 @@ Each line, its source and its notated spelling (the last column lists the notes 
 | `bwv7.7-alto-m3` | B minor | Bach, chorale BWV 7.7, alto, m. 3 | F#4 G4 F#4 E4 D#4 E4 D#4 B3 |  |
 | `purcell-laid-in-earth-in-eb-minor` | Eb minor | `purcell-laid` moved to Eb minor (music21 transposition) | Eb3 D3 Db3 C3 Cb3 Bb2 Gb2 Ab2 Bb2 Eb2 |  |
 | `bach-crucifixus-in-eb-minor` | Eb minor | `bach-crucifixus` moved to Eb minor (music21 transposition) | Eb3 D3 Db3 C3 Cb3 Bb2 |  |
-| `bach-royal-theme-in-eb-minor` | Eb minor | `bach-royal-theme` moved to Eb minor (music21 transposition) | Eb4 Gb4 Bb4 Cb5 D4 Bb4 A4 Ab4 G4 Gb4 F4 | A4 → Bbb4, G4 → Abb4 |
+| `bach-royal-theme-in-eb-minor` | Eb minor | `bach-royal-theme` moved to Eb minor (music21 transposition) | Eb4 Gb4 Bb4 Cb5 D4 Bb4 A4 Ab4 G4 Gb4 F4 |  |
 | `bizet-habanera-in-eb-minor` | Eb minor | `bizet-habanera` moved to Eb minor (music21 transposition) | Eb5 D5 Db5 C5 Cb5 Bb4 |  |
 | `bwv20.11-bass-m6-in-fsharp-major` | F# major | `bwv20.11-bass-m6` moved to F# major (music21 transposition) | B2 C#3 F#2 F#3 E#3 E3 D#3 C##3 D#3 G#2 A#2 |  |
 | `bwv24.6-bass-m13-in-fsharp-major` | F# major | `bwv24.6-bass-m13` moved to F# major (music21 transposition) | E#3 D#3 C#3 B2 B#2 C#3 F#3 |  |
@@ -208,7 +208,24 @@ The minor rows of the issue need the melodic and natural forms in S1; the two ma
 | the 100 transposed melodies, with the key | 3398/3398 | 3398/3398 | 97.85% |
 | every Bach chorale excerpt the search found (483 lines, 4482 notes), with the key | 4404/4482 = 98.26% (414 lines) | 4297/4482 = 95.87% (329 lines) | — |
 
-`spell-sequence-chromatic-accuracy` asserts the first two rows rounded down: 98% and 93%. The seven misses with the key are chromatic notes of descending lines that Bach spells as the leading tone of the note before (the royal theme's F♯ and E, BWV 289's G♯, BWV 328's C♯), where S4 writes the step as a diatonic semitone; the royal theme's two repeat in its E♭ minor copy; and the A♭ of the second Tristan phrase, which S1 spells G♯ in A minor. They are left for a later change of S4. The rows of `spell-sequence-chromatic-rows` and `spell-midi-amended-rows` are the issue's table and more of the same, computed with the reference implementation.
+In 0.5.1 `spell-sequence-chromatic-accuracy` asserted the first two rows rounded down: 98% and 93% (0.7.2 below). The seven misses with the key are chromatic notes of descending lines that Bach spells as the leading tone of the note before (the royal theme's F♯ and E, BWV 289's G♯, BWV 328's C♯), where S4 writes the step as a diatonic semitone; the royal theme's two repeat in its E♭ minor copy; and the A♭ of the second Tristan phrase, which S1 spells G♯ in A minor. 0.7.2 spells them as notated (below). The rows of `spell-sequence-chromatic-rows` and `spell-midi-amended-rows` are the issue's table and more of the same, computed with the reference implementation.
+
+## 0.7.2: leading tones in descending minor lines (music-theory#18)
+
+No new fixture. S4 gains two cases, minor keys only (`src/spell.lisp` header): (a) a chromatic step down from the 4th or 5th degree is that degree's leading tone (G F♯ F, F E E♭ in C minor), unless the line turns back (D E E♭ D in A minor keeps E♭); (b) the raised seventh reached by an augmented or diminished interval and falling a semitone is the lowered tonic (Tristan's C A♭ G in A minor). Major keys and every earlier rule are unchanged. The rows of `spell-sequence-leading-tone-rows` are the issue's lines plus guards that keep their 0.5.1 spelling.
+
+**Held-out check.** The rules were chosen on `mt51-chromatic.sexp`. As a check on data they were not tuned on, `generate-mt51.py --search` was run again and every line it prints was spelled with its key: 507 runs (4703 notes) and 1263 neighbours (9894 notes), score variants left out. This is a wider set than the 483 lines of the 0.5.1 table above, so its figures are not comparable with that row. The output is not committed: it is music21's corpus, only consulted (MT4: the melodies).
+
+| Set | 0.7.2 | 0.5.1 |
+|-----|------:|------:|
+| chromatic lines, with the key | 501/501 (57 of 57 lines exact) | 494/501 (52 lines) |
+| chromatic lines, without a key | 473/501 = 94.41% (39 lines) | 468/501 = 93.41% (36 lines) |
+| the 50 melodies, with and without the key | 1699/1699 | 1699/1699 |
+| the 100 transposed melodies, with the key | 3398/3398 | 3398/3398 |
+| chorale search, runs, with the key | 4629/4703 (441 of 507 lines) | 4621/4703 (434 lines) |
+| chorale search, neighbours, with the key | 9874/9894 (1247 of 1263) | 9870/9894 (1244) |
+
+No line of any fixture spells worse. In the chorale search one run does: A minor B3 G3 A3 E4 **E♭4** D4 C4, where Bach writes E♭ after a leap to E; (a) writes D♯. `spell-sequence-chromatic-accuracy` now asserts 100% with the key and 94% without.
 
 ## 0.5.1: octaves in text (music-theory#15) and MusicXML kinds (music-theory#16)
 
