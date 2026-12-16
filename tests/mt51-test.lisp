@@ -130,6 +130,14 @@
      ('(62 61 60) "C minor" '("D4" "Db4" "C4") '(:s1 :s4 :s1))
      ('(62 64 63 62) "A minor" '("D4" "E4" "Eb4" "D4") '(:s1 :s1 :s4 :s1))
      ('(69 68 67) "A minor" '("A4" "G#4" "G4") '(:s1 :s1 :s1))
+     ;; music-theory#41: a rise of a fifth into the note before turns back
+     ;; too (BWV 434, tenor, m. 8); other rises (a fourth, the royal theme's
+     ;; sixth, BWV 289's octave) and falls keep the leading tone.
+     ('(59 55 57 64 63 62 60) "A minor" '("B3" "G3" "A3" "E4" "Eb4" "D4" "C4")
+      '(:s1 :s1 :s1 :s1 :s4 :s1 :s1))
+     ('(57 64 63 62) "A minor" '("A3" "E4" "Eb4" "D4") '(:s1 :s1 :s4 :s1))
+     ('(57 52 51 50 48) "A minor" '("A3" "E3" "D#3" "D3" "C3") '(:s1 :s1 :s4 :s1 :s1))
+     ('(57 62 61 60) "G minor" '("A3" "D4" "C#4" "C4") '(:s1 :s1 :s4 :s1))
      ('(55 54 53 52 51 50) "G minor" '("G3" "F#3" "F3" "E3" "Eb3" "D3")
       '(:s1 :s1 :s1 :s1 :s1 :s1)))
   (multiple-value-bind (pitches amb got-rules) (ignore-errors (spell-sequence midis :key (k key)))
