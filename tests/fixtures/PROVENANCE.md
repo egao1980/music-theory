@@ -227,6 +227,25 @@ No new fixture. S4 gains two cases, minor keys only (`src/spell.lisp` header): (
 
 No line of any fixture spells worse. In the chorale search one run does: A minor B3 G3 A3 E4 **E♭4** D4 C4, where Bach writes E♭ after a leap to E; (a) writes D♯. `spell-sequence-chromatic-accuracy` now asserts 100% with the key and 94% without.
 
+## 0.7.3: a rise of a fifth turns the line back (music-theory#41)
+
+No new fixture. The one held-out run that 0.7.2 spelled worse, A minor B3 G3 A3 E4 **E♭4** D4 C4 (BWV 434, tenor, m. 8), reaches E4 by a rise of a fifth from A3. A rise of a fifth into the note before now turns the line back, like a whole step, and (a) keeps E♭.
+
+The plain leap guard the issue proposed (no (a) after any leap) breaks two lines of `mt51-chromatic.sexp`: the royal theme (B3 G4 F♯4, a sixth up) and BWV 289 (A2 A3 G♯3, an octave up), and one held-out run (A minor A3 E3 D♯3 D3, a fourth down). Of the 13 notes (a) spells in all sets, the BWV 434 E♭ is the only miss. Other rises were tried as well: a third or a tritone changes nothing, a fourth loses two notes without a key (BWV 248.9 and its copy, D major, A3 D4 C♯4, read in the detected minor key), and a sixth breaks the royal theme. So only the fifth is added (`+turn-back-rises+`, `(2 7)`).
+
+| Set | 0.7.3 | 0.7.2 |
+|-----|------:|------:|
+| chromatic lines, with the key | 501/501 (57 of 57 lines exact) | 501/501 |
+| chromatic lines, without a key | 473/501 = 94.41% (39 lines) | 473/501 |
+| the 50 melodies, with and without the key | 1699/1699 | 1699/1699 |
+| the 100 transposed melodies, with the key | 3398/3398 | 3398/3398 |
+| chorale search, runs, with the key | 4630/4703 (442 of 507 lines) | 4629/4703 (441 lines) |
+| chorale search, runs, without a key | 4548/4703 (387 lines) | 4547/4703 (386 lines) |
+| chorale search, neighbours, with the key | 9874/9894 (1247 of 1263) | 9874/9894 |
+| chorale search, neighbours, without a key | 9842/9894 (1237 of 1263) | 9842/9894 |
+
+No line of any set spells worse.
+
 ## 0.5.1: octaves in text (music-theory#15) and MusicXML kinds (music-theory#16)
 
 No new fixture. The rows in `tests/mt51-test.lisp` were computed with independent reference implementations of the amended rules. For music-theory#16 that implementation turned every well-formed chord of an enumeration (each quality with each allowed EXTENSIONS, SUSPENSION, set of ALTERATIONS, up to two ADDED pairs and set of OMITTED degrees: 336,176 chords) into a kind and degrees and back, unchanged; the test does the same for the 981 chords of `mt3-symbols.sexp` on five roots. MusicXML's own `<degree-alter>` convention (an added degree relative to a dominant chord, an altered one relative to the kind) is followed.

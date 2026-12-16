@@ -79,11 +79,15 @@
 ;;;;       (a) Leading tone. The note before the run is one semitone above m
 ;;;;       and on the 4th or 5th degree (T-1 or T+1,
 ;;;;       +LEADING-TONE-DEGREE-POSITIONS+), the note after one below m, and
-;;;;       the line does not turn back (the latest note before the run before,
-;;;;       APPROACH, is not m-1): that degree's leading tone, its position + 5.
-;;;;       C minor G F# F and F E Eb (Bach's royal theme), A minor D C# C and
-;;;;       E minor A G# G. A minor D E Eb D turns back and keeps Eb; C minor
-;;;;       D Db C (the 2nd degree) and every major key keep LO.
+;;;;       the line does not turn back: it turns back when APPROACH, the
+;;;;       latest note before the run before, lies a whole step or a perfect
+;;;;       fifth below that note (+TURN-BACK-RISES+). Then: that degree's
+;;;;       leading tone, its position + 5. C minor G F# F and F E Eb (Bach's
+;;;;       royal theme), A minor D C# C and E minor A G# G. A minor D E Eb D
+;;;;       and A E Eb D (BWV 434) turn back and keep Eb; other rises (the
+;;;;       royal theme's B G F#, a sixth; E minor A2 A3 G#3, an octave) and
+;;;;       falls (A minor A E D# D) keep the leading tone. C minor D Db C (the
+;;;;       2nd degree) and every major key keep LO.
 ;;;;       (b) Lowered seventh, checked before S1. The candidate in N is the
 ;;;;       raised seventh (T+5, +LOWERED-NOTE-POSITIONS+), more than 5
 ;;;;       positions from the note before the run (an augmented or diminished
@@ -108,7 +112,8 @@
 ;;;; the regression rows and a corpus of chromatic lines from public-domain
 ;;;; works (tests/fixtures/PROVENANCE.md). 0.7.2 (music-theory#18) added S4
 ;;;; (a) and (b), minor keys only; every earlier example still holds, and the
-;;;; corpus is spelled as notated with the key.
+;;;; corpus is spelled as notated with the key. 0.7.3 (music-theory#41)
+;;;; added the rise of a fifth to the turn back of S4 (a).
 ;;;;
 ;;;; The deciding rule (0.5.2, music-theory#19). The third value names, for
 ;;;; each note, the rule above that decided it: the keyword :S0 .. :S7 of its
@@ -178,6 +183,12 @@ and 5th degrees in minor. Data (0.7.2, music-theory#18).")
   "Per mode, the positions relative to the tonic of the notes of N that S4 takes
 from S1 when reached by an augmented or diminished interval and left a semitone
 down: none in major, the raised seventh in minor. Data (0.7.2, music-theory#18).")
+
+(defparameter +turn-back-rises+ '(2 7)
+  "The rises, in semitones, into the note before a run after which S4 (a) reads
+the run's step down as the line turning back: a whole step (D E Eb D in A minor)
+and a perfect fifth (A E Eb D, BWV 434). Other rises (a fourth, a sixth, an
+octave) and every fall keep the leading tone. Data (0.7.3, music-theory#41).")
 
 (defparameter +interval-rule-ambiguity+ 3/4
   "The least ambiguity of a note at which rule S5 (interval) decides it. Below it
@@ -285,9 +296,10 @@ that holds the rules."
             ((null lo) (values hi :s2))
             ((and recent (or (= recent lo) (= recent hi))) (values recent :s3))
             ;; S4, leading tone: a step down from a LEADING degree that does not
-            ;; turn back is that degree's leading tone, 5 positions above it.
+            ;; turn back (reached by a rise in +TURN-BACK-RISES+) is that
+            ;; degree's leading tone, 5 positions above it.
             ((and before falls-p (= (car before) (1+ midi)) (member (cdr before) leading)
-                  (not (eql approach (1- midi)))
+                  (not (and approach (member (- (car before) approach) +turn-back-rises+)))
                   (member (+ (cdr before) 5) candidates))
              (values (+ (cdr before) 5) :s4))
             ((eql next (1+ midi)) (values hi :s4))
