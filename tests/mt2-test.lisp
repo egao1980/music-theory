@@ -462,8 +462,9 @@ argument reaches the type check instead of a compile-time warning."
      ("##iv" "##iv" "𝄪iv")
      ("IVM65" "IVM65" "IVM65"))
   (ok (string= ascii (roman-name (r text))))
-  (ok (string= unicode (roman-name (r text) :accidentals :unicode)))
-  (ok (equalp (r text) (r unicode))))
+  (with-intact-text (unicode)
+    (ok (string= unicode (roman-name (r text) :accidentals :unicode)))
+    (ok (equalp (r text) (r unicode)))))
 
 (deftest-parametrize parse-roman-rejects
     ((text)

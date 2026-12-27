@@ -70,12 +70,21 @@
 (defparameter +letter-semitones+ #(0 2 4 5 7 9 11)
   "Semitones above C of each natural letter, in letter order.")
 
+(defun %character-text (code)
+  "The string of the character CODE, written as a surrogate pair where characters
+are UTF-16 units (ABCL). For characters outside the BMP: ABCL garbles them in
+source literals, the double sharp and the double flat to the same text."
+  (if (< code char-code-limit)
+      (string (code-char code))
+      (multiple-value-bind (high low) (floor (- code #x10000) #x400)
+        (coerce (list (code-char (+ #xD800 high)) (code-char (+ #xDC00 low))) 'string))))
+
 (defparameter +accidentals+
-  '((-2 "bb" "𝄫" "♭♭")
+  `((-2 "bb" ,(%character-text #x1D12B) "♭♭")
     (-1 "b" "♭")
     (0 "" "")
     (1 "#" "♯")
-    (2 "##" "𝄪" "x" "♯♯"))
+    (2 "##" ,(%character-text #x1D12A) "x" "♯♯"))
   "Accidental facts, one row per ALTER: (alter ascii unicode . other-spellings).
 The printers use the ASCII or Unicode column; the parsers accept every string in
 a row. Data, read in both directions.")

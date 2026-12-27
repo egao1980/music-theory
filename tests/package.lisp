@@ -13,6 +13,22 @@
             (*package* (find-package '#:music-theory/tests)))
         (read in)))))
 
+(defun garbled-p (string)
+  "True when this Lisp's reader destroyed a character of STRING. ABCL does that to
+characters outside the BMP, such as the double sharp."
+  (find (code-char #xFFFD) string))
+
+(defmacro with-intact-text ((&rest strings) &body body)
+  "Run BODY, or skip when one of the STRINGS from this file is garbled."
+  `(if (some #'garbled-p (list ,@strings))
+       (skip "this Lisp's reader garbles characters outside the BMP")
+       (progn ,@body)))
+
+(defun flat-storage-p ()
+  "True where VALUE-PROTOCOL can store small signed fields in flat vectors. ABCL
+has no such arrays and keeps records."
+  (not (eq t (upgraded-array-element-type '(signed-byte 8)))))
+
 (defmacro collect-mismatches ((row rows) &body checks)
   "Run CHECKS (forms returning true when the ROW passes) over ROWS; return the
 failing rows, each paired with the list of failed check indices."

@@ -4,6 +4,8 @@ Spelled pitches, intervals, keys and scales, meter and rational time, transposit
 
 **Status:** MT0–MT5 and the 0.5.1 and 0.5.2 amendments are implemented. MT5 (0.6.0): key fit with a tuning offset ([#22](https://github.com/egao1980/music-theory/issues/22)), team-solve: 1449 tests, 3149 assertions. The rules are in the file headers, and the Rove suite (MT5: `tests/mt5-test.lisp`) is the specification. The design and its locked decisions are in the capability brief [cl-stack/docs/capabilities/music-theory.md](https://github.com/egao1980/cl-stack/blob/main/docs/capabilities/music-theory.md).
 
+**0.7.5:** on ABCL, 𝄪 and 𝄫 in a string parse and print correctly; before, a double sharp could read as a double flat ([#46](https://github.com/egao1980/music-theory/issues/46)). ABCL's own UTF-8 file and console streams still garble characters outside the BMP: such text is refused with `invalid-pitch` or its chord and Roman numeral counterparts. Use `##` / `x` and `bb` there.
+
 **0.7.4:** constructors refuse a value outside its slot's type on every Lisp, ABCL and Miser included; before, only where `defstruct` does ([#43](https://github.com/egao1980/music-theory/issues/43)).
 
 **0.7.3:** `spell-sequence` keeps E♭ in A minor A E E♭ D: a rise of a fifth into the note before turns the line back, like a whole step (BWV 434; [#41](https://github.com/egao1980/music-theory/issues/41)).

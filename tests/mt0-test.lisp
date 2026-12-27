@@ -32,8 +32,9 @@
      ("C-1" 0 0 -1) ("B-1" 6 0 -1) ("Cb-1" 0 -1 -1) ("G9" 4 0 9) ("  A4 " 5 0 4)
      ;; 0.5.1 (music-theory#15): any integer octave; these two were rejects.
      ("C10" 0 0 10) ("C-2" 0 0 -2))
-  (ok (equalp (make-spelled-pitch :letter letter :alter alter :octave octave)
-              (parse-pitch text))))
+  (with-intact-text (text)
+    (ok (equalp (make-spelled-pitch :letter letter :alter alter :octave octave)
+                (parse-pitch text)))))
 
 (deftest-parametrize parse-pitch-rejects
     ((text)
@@ -45,12 +46,13 @@
     ((text)
      ("Cbbb4") ("C♯♭4") ("Cx#4") ("C##b4") ("B𝄫b3"))
   ;; music-theory#4: the reason names the accidentals, not a missing octave.
-  (ok (equal "too many or mixed accidentals"
-             (handler-case (parse-pitch text)
-               (invalid-pitch (c) (music-theory-error-reason c)))))
-  (ok (equal "too many or mixed accidentals"
-             (handler-case (parse-pitch-class (subseq text 0 (1- (length text))))
-               (invalid-pitch (c) (music-theory-error-reason c))))))
+  (with-intact-text (text)
+    (ok (equal "too many or mixed accidentals"
+               (handler-case (parse-pitch text)
+                 (invalid-pitch (c) (music-theory-error-reason c)))))
+    (ok (equal "too many or mixed accidentals"
+               (handler-case (parse-pitch-class (subseq text 0 (1- (length text))))
+                 (invalid-pitch (c) (music-theory-error-reason c)))))))
 
 (deftest pitch-parse-error-is-not-a-chord-error
   (ok (eq :pitch
@@ -71,7 +73,28 @@
 (deftest-parametrize pitch-name-unicode
     ((text expected)
      ("F#4" "F♯4") ("Bbb3" "B𝄫3") ("C##5" "C𝄪5") ("Eb4" "E♭4") ("A4" "A4"))
-  (ok (string= expected (pitch-name (p text) :accidentals :unicode))))
+  (with-intact-text (expected) (ok (string= expected (pitch-name (p text) :accidentals :unicode)))))
+
+(deftest double-accidental-characters
+  ;; music-theory#46: built from code points, so ABCL tests them as well.
+  (flet ((text (before code after)
+           (concatenate 'string before
+                        (if (< code char-code-limit)
+                            (list (code-char code))
+                            (multiple-value-bind (high low) (floor (- code #x10000) #x400)
+                              (list (code-char (+ #xD800 high)) (code-char (+ #xDC00 low)))))
+                        after)))
+    (loop for (code alter ascii) in '((#x1D12A 2 "##") (#x1D12B -2 "bb"))
+          for pitch = (make-spelled-pitch :letter 0 :alter alter :octave 5)
+          do (ok (equalp pitch (parse-pitch (text "C" code "5"))))
+             (ok (string= (text "C" code "5") (pitch-name pitch :accidentals :unicode)))
+             (ok (same-chord-p (cp (format nil "C~A7" ascii)) (cp (text "C" code "7"))))
+             (ok (string= (text "" code "VII")
+                          (roman-name (r (format nil "~AVII" ascii)) :accidentals :unicode)))
+             (ok (equalp (r (format nil "~AVII" ascii)) (r (text "" code "VII")))))
+    ;; What ABCL's UTF-8 reader makes of either character: refused, not guessed.
+    (let ((garbled (concatenate 'string "C?" (make-string 3 :initial-element (code-char #xFFFD)) "5")))
+      (ok (signals-with-text (lambda () (parse-pitch garbled)) 'invalid-pitch garbled)))))
 
 (deftest enharmonics-are-not-equal
   (ok (not (equalp (p "F#4") (p "Gb4"))))

@@ -51,8 +51,9 @@
 ;;; Flat vectors -------------------------------------------------------------------
 
 (deftest pitch-vectors
-  (ok (value-protocol:flat-p 'spelled-pitch) "letter, alter and octave all fit byte arrays")
-  (ok (value-protocol:flat-p 'pitch-class-name))
+  (ok (eq (flat-storage-p) (and (value-protocol:flat-p 'spelled-pitch) t))
+      "letter, alter and octave all fit byte arrays")
+  (ok (eq (flat-storage-p) (and (value-protocol:flat-p 'pitch-class-name) t)))
   (let* ((pitches (loop for letter below 7
                         nconc (loop for alter from -2 to 2
                                     nconc (loop for octave in '(-128 -1 0 4 9 127)
@@ -113,7 +114,7 @@
     (ng (interval= a (i "d4")) "same semitones, different steps")
     (ok (equalp (i "m3") (interval-with a :semitones 3)))
     (ok (equalp a (read-from-string (prin1-to-string a)))))
-  (ok (value-protocol:flat-p 'interval))
+  (ok (eq (flat-storage-p) (and (value-protocol:flat-p 'interval) t)))
   (let ((v (make-interval-vector 3)))
     (ok (equalp (i "P1") (interval-vref v 0)) "the default element is a unison")
     (interval-vset v 1 -4 -7)
