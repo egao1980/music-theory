@@ -33,7 +33,7 @@
 
 (in-package #:music-theory)
 
-(defstruct (meter (:constructor make-meter))
+(value-protocol:define-checked-struct (meter (:constructor make-meter))
   (numerators '(4) :type list :read-only t)
   (denominator 4 :type (integer 1 64) :read-only t))
 

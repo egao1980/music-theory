@@ -64,7 +64,7 @@
 
 (in-package #:music-theory)
 
-(defstruct (key (:constructor make-key))
+(value-protocol:define-checked-struct (key (:constructor make-key))
   (tonic (make-pitch-class-name :letter 0) :type pitch-class-name :read-only t)
   (mode :major :type (member :major :minor) :read-only t))
 

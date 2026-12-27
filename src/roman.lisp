@@ -114,7 +114,7 @@
 
 (in-package #:music-theory)
 
-(defstruct (roman-numeral (:constructor make-roman-numeral))
+(value-protocol:define-checked-struct (roman-numeral (:constructor make-roman-numeral))
   (degree 1 :type (integer 1 7) :read-only t)
   (alteration 0 :type (integer -2 2) :read-only t)
   (quality :major :type keyword :read-only t)

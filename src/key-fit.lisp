@@ -116,7 +116,7 @@
 
 (in-package #:music-theory)
 
-(defstruct (key-fit (:constructor make-key-fit))
+(value-protocol:define-checked-struct (key-fit (:constructor make-key-fit))
   "FIT-KEY's result (see the file header). Immutable, compared with EQUALP."
   (key nil :type (or null key) :read-only t)
   (offset nil :type (or null (integer -50 49)) :read-only t)

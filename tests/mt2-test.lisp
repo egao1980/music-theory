@@ -298,6 +298,21 @@ argument reaches the type check instead of a compile-time warning."
   (ok (signals-type (lambda () (call #'make-chord-symbol :suspension 3)) 'type-error))
   (ok (signals-type (lambda () (call #'make-chord-symbol :dialect :baroque)) 'type-error)))
 
+(deftest structure-constructors-check-their-slots
+  ;; on every Lisp (#43): VALUE-PROTOCOL:DEFINE-CHECKED-STRUCT
+  (dolist (wrong (list (list #'make-key :tonic "C")
+                       (list #'make-key :mode :dorian)
+                       (list #'make-meter :denominator 65)
+                       (list #'make-tempo :bpm 0)
+                       (list #'make-tempo :beat-unit 0.25)
+                       (list #'make-roman-numeral :degree 8)
+                       (list #'make-roman-numeral :inversion 4)
+                       (list #'make-roman-numeral :applied-to "V")
+                       (list #'make-key-fit :offset 50)
+                       (list #'make-pitch-class-name :letter 7)))
+    (ok (signals-type (lambda () (apply #'call wrong)) 'type-error)
+        (format nil "~S" (rest wrong)))))
+
 (deftest chord-quality-table
   ;; Data only: +CHORD-QUALITIES+ and +ROMAN-QUALITIES+.
   (let ((rows music-theory::+chord-qualities+))
