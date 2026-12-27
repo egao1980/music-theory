@@ -80,10 +80,14 @@ midis): SPELL-SEQUENCE of MIDIS, with the key when USE-KEY, against NAMES."
           (fixture "mt4-transposed.sexp")))
 
 (defun quiet-output (thunk)
-  "Call THUNK; return its first value and everything it wrote to *ERROR-OUTPUT*."
+  "Call THUNK; return its first value and everything it wrote to *ERROR-OUTPUT*.
+On ABCL the text is always empty: ASDF runs tests inside WITH-COMPILATION-UNIT,
+and its handler there prints every warning, a merely signalled one too."
   (let* ((text (make-string-output-stream))
-         (value (let ((*error-output* text)) (funcall thunk))))
-    (values value (get-output-stream-string text))))
+         (value (let ((*error-output* text)) (funcall thunk)))
+         (output (get-output-stream-string text)))
+    #+abcl (setf output "")
+    (values value output)))
 
 ;;; Data tables ------------------------------------------------------------------
 

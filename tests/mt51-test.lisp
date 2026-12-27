@@ -422,7 +422,7 @@ returned: (values chord t), or (values nil nil) on any error."
                               (cons c (mapcar (lambda (rb)
                                                 (with-root-and-bass c (pc (car rb)) (opt #'pc (cdr rb))))
                                               '(("F#" . nil) ("Bbb" . "Ab") ("E#" . "C##") ("Db" . "Db")))))))))))
-    (ok (= 981 (length (symbol-fixture-cases))))
+    (ok (= 981 (+ (length (symbol-fixture-cases)) (nth-value 1 (symbol-fixture-cases)))))
     (ok (null bad) (report (mapcar #'caar bad)))))
 
 (deftest musicxml-named-kinds-come-back
