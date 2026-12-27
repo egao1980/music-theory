@@ -34,7 +34,7 @@
 
 (in-package #:music-theory)
 
-(defstruct (chord-symbol (:constructor make-chord-symbol))
+(value-protocol:define-checked-struct (chord-symbol (:constructor make-chord-symbol))
   (root nil :type (or null pitch-class-name) :read-only t)
   (quality nil :type (or null keyword) :read-only t)
   (extensions '() :type list :read-only t)

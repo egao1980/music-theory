@@ -15,7 +15,7 @@
 
 (in-package #:music-theory)
 
-(defstruct (tempo (:constructor make-tempo))
+(value-protocol:define-checked-struct (tempo (:constructor make-tempo))
   (bpm 120 :type (real (0)) :read-only t)
   (beat-unit 1/4 :type rational :read-only t))
 
